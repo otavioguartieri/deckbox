@@ -30,7 +30,7 @@ for file in [www / 'i18n.js'] + sorted(Path(p) for p in glob.glob(str(www / 'loc
         sys.exit(f'{file.name}: "{key}" already exists')
     i = 0
     while i < len(lines):
-        if not re.match(r"""^\s*(['"])""" + re.escape(sibling) + r"""\1\s*:""", lines[i]):
+        if not any(lines[i].lstrip().startswith(q + escape(sibling, q) + q) for q in '\'"'):
             i += 1
             continue
         lang = next((m.group(1) for j in range(i, -1, -1)

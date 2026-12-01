@@ -1592,6 +1592,122 @@ html.beat-4 .w-onair.on .oa-sign { box-shadow: 0 0 34px rgba(239, 68, 68, .9); }
   .qr-center i, .qr-stack { display: none; }
 }
 
+.w-spotify { container-name: sp; }
+/* square (the default): the cover fills the widget, the song over its lower edge */
+.sp {
+  --pad: max(6px, min(14px, 5cqmin)); --m: var(--sp-m, 10px);
+  position: absolute; inset: 0; overflow: hidden; color: #fff; font-size: max(10px, min(18px, 8cqmin));
+  background: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .45)), rgb(var(--sp-c, 40, 40, 40)); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.sp-art { position: absolute; inset: var(--m); overflow: hidden; border-radius: min(16px, calc(var(--m) * 1.4)); background: rgba(0, 0, 0, .25); box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .35); }
+.sp-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0, 0, 0, .72)); }
+.sp-ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4em; opacity: .5; }
+.sp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.sp-img.on { opacity: 1; }
+.sp-info { position: absolute; inset-inline: calc(var(--m) + var(--pad)); bottom: calc(var(--m) + var(--pad)); min-width: 0; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.sp-title, .sp-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-title { font-size: 1.25em; font-weight: 800; line-height: 1.2; }
+.sp-artist { font-size: .85em; opacity: .85; margin-top: .1em; }
+.sp-logo { position: absolute; top: calc(var(--m) + var(--pad)); inset-inline-end: calc(var(--m) + var(--pad)); width: 1.3em; height: 1.3em; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
+.sp-logo svg { width: 100%; height: 100%; display: block; }
+.sp-line { position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .22); }
+.sp-line-fill { height: 100%; width: 0; background: #fff; }
+.sp-lyrics { display: none; position: absolute; overflow-y: auto; scrollbar-width: none; cursor: auto;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.sp-lyrics::-webkit-scrollbar { display: none; }
+.sp-lyrics.timed { padding-block: 40cqh; }
+.sp-ly-line { font-size: .85em; font-weight: 700; line-height: 1.35; padding: .15em 0; color: rgba(255, 255, 255, .45); transition: color .35s; cursor: pointer; }
+.sp-lyrics.timed .sp-ly-line.past { color: rgba(255, 255, 255, .28); }
+.sp-lyrics.timed .sp-ly-line.now { color: #fff; }
+.sp-lyrics:not(.timed) .sp-ly-line { color: rgba(255, 255, 255, .85); font-weight: 500; }
+.sp-ly-note { padding-top: 35%; text-align: center; font-size: .85em; opacity: .7; }
+/* the controls: over everything, after a tap */
+.sp-ctl { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: max(6px, 5cqmin); padding: var(--pad);
+  background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; cursor: default; }
+.ctl-on .sp-ctl { opacity: 1; visibility: visible; }
+.sp-main, .sp-more { display: flex; align-items: center; justify-content: center; gap: max(6px, 6cqmin); }
+.sp-btn { flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s, background-color .2s; }
+.sp-btn:active { transform: scale(.88); }
+.sp-btn:disabled { opacity: .35; }
+.sp-btn svg { width: 55%; height: 55%; fill: currentColor; }
+.sp-main .sp-btn { width: min(80px, max(44px, 22cqmin)); height: min(80px, max(44px, 22cqmin)); }
+.sp-main .sp-btn.play { width: min(104px, max(52px, 30cqmin)); height: min(104px, max(52px, 30cqmin)); background: #fff; color: #000; box-shadow: 0 .3em 1em rgba(0, 0, 0, .35); }
+.sp-main .sp-btn.play svg { width: 42%; height: 42%; }
+.sp-more .sp-btn { width: min(60px, max(40px, 16cqmin)); height: min(60px, max(40px, 16cqmin)); background: rgba(255, 255, 255, .14); }
+.sp-more .sp-btn svg { width: 48%; height: 48%; }
+.sp-btn.save.on { color: #1ed760; }
+.sp-btn.dj { color: #d8ccff; }
+.vol-open .sp-btn.vol { color: #1ed760; background: rgba(30, 215, 96, .18); }
+/* the position sits at the bottom (with the widget's margin); the buttons centre in the space above it */
+.sp-time { position: absolute; inset-inline: calc(var(--pad) * 1.5); bottom: var(--pad); }
+.sp-ctl { padding-bottom: calc(var(--pad) + 2.2em); }
+.sp-bar { position: relative; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .25); }
+.sp-bar::after { content: ''; position: absolute; inset: -14px 0; }
+.sp-bar.seekable { cursor: pointer; }
+.sp-fill { height: 100%; width: 0; border-radius: inherit; background: #fff; }
+.sp-times { display: flex; justify-content: space-between; font-size: .75em; opacity: .8; margin-top: .4em; font-variant-numeric: tabular-nums; }
+.sp-pop { position: absolute; inset-inline: var(--pad); bottom: var(--pad); display: flex; align-items: center; gap: .7em; padding: .7em 1em; border-radius: 1em; background: rgba(0, 0, 0, .85); }
+.sp-pop[hidden] { display: none; }
+.sp-range { flex: 1; min-width: 0; accent-color: #fff; }
+.sp-vol-val { min-width: 2.4ch; text-align: end; font-size: .9em; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* small: the cover alone; the controls keep the main buttons */
+@container sp (max-width: 130px) or (max-height: 130px) {
+  .sp-info, .sp-logo, .sp-time { display: none; }
+  .sp-ctl { flex-direction: row; flex-wrap: wrap; align-content: center; gap: max(4px, 4cqmin); padding-bottom: var(--pad); }
+  .sp-more { display: none; }
+  .sp-main .sp-btn { width: max(30px, 28cqmin); height: max(30px, 28cqmin); }
+  .sp-main .sp-btn.play { width: max(34px, 40cqmin); height: max(34px, 40cqmin); }
+}
+@container sp ((max-width: 130px) or (max-height: 130px)) and (min-width: 95px) and (min-height: 95px) and (max-aspect-ratio: 8/5) {
+  .sp-ctl { flex-direction: column; flex-wrap: nowrap; }
+  .sp-more { display: flex; }
+  .sp-more .sp-btn { width: max(30px, 24cqmin); height: max(30px, 24cqmin); }
+}
+@container sp (max-width: 90px) { .sp-main .sp-btn:not(.play) { display: none; } .sp-main .sp-btn.play { width: max(30px, 60cqmin); height: max(30px, 60cqmin); } }
+/* lyrics on (the widget's option): shown wherever they fit, above the song, which stays at the bottom */
+@container sp (min-width: 150px) and (min-height: 150px) {
+  .sp.ly-on .sp-info { top: calc(var(--m) + var(--pad)); bottom: auto; inset-inline-end: calc(var(--m) + var(--pad) + 1.8em); }
+  .sp.ly-on .sp-lyrics { display: block; inset-inline: calc(var(--m) + var(--pad)); top: calc(var(--m) + var(--pad) + 3em); bottom: calc(var(--m) + var(--pad)); text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+  .sp.ly-on .sp-art::after { background: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .78)); }
+}
+/* long: the cover square on the left, the song beside it */
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) {
+  .sp { font-size: max(10px, min(20px, 10cqh, 4cqw)); background: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .45)), rgb(var(--sp-c, 40, 40, 40)); }
+  .sp-art { inset: var(--m) auto var(--m) var(--m); width: calc(100cqh - 2 * var(--m)); }
+  .sp-art::after { display: none; }
+  .sp-info { inset-inline-start: 100cqh; inset-inline-end: var(--m); top: auto; bottom: calc(var(--m) + 3px); text-shadow: none; }
+  .sp-logo { top: var(--m); inset-inline-end: var(--m); }
+  .sp-title { font-size: 1.5em; }
+  .sp-ctl { flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: max(10px, 4cqw); row-gap: max(4px, 5cqh); }
+  .sp-main .sp-btn { width: min(72px, max(36px, 34cqh)); height: min(72px, max(36px, 34cqh)); }
+  .sp-main .sp-btn.play { width: min(90px, max(42px, 46cqh)); height: min(90px, max(42px, 46cqh)); }
+  .sp-more { display: flex; }
+  .sp-more .sp-btn { width: min(54px, max(34px, 26cqh)); height: min(54px, max(34px, 26cqh)); }
+}
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) and (max-height: 130px) { .sp-time { display: none; } .sp-ctl { padding-bottom: var(--pad); } }
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) { .sp-info { display: block; } }
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) and (max-height: 130px) and (max-width: 260px) { .sp-more { display: none; } }
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) and (max-height: 70px) { .w-spotify .sp .sp-info, .w-spotify .sp.ly-on .sp-info { inset-inline-end: var(--m); top: 50%; bottom: auto; transform: translateY(-50%); } .sp-title { font-size: 1.25em; } .sp-logo { display: none; } }
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) and (min-height: 100px) {
+  .sp.ly-on .sp-info { top: var(--m); bottom: auto; inset-inline-end: calc(var(--m) + 1.8em); }
+  .sp.ly-on .sp-lyrics { display: block; inset-inline-start: 100cqh; inset-inline-end: var(--m); top: calc(var(--m) + 3em); bottom: calc(var(--m) + 3px); text-shadow: none; }
+}
+@container sp (min-aspect-ratio: 8/5) and (min-width: 220px) and (max-height: 99px) { .sp.ly-on .sp-lyrics { display: none; } .sp.ly-on .sp-info { top: auto; bottom: calc(var(--m) + 3px); } }
+/* taller than wide: the cover on top, the song below it */
+@container sp (max-aspect-ratio: 3/4) and (min-width: 131px) {
+  .sp { font-size: max(10px, min(18px, 8cqw)); background: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .45)), rgb(var(--sp-c, 40, 40, 40)); }
+  .sp-art { inset: var(--m) var(--m) auto; height: auto; aspect-ratio: 1; }
+  .sp-art::after { display: none; }
+  .sp-info { inset-inline: var(--m); top: calc(100cqw - var(--m) + .5em); bottom: auto; text-shadow: none; }
+  .sp-logo { top: calc(var(--m) + var(--pad)); }
+}
+@container sp (max-aspect-ratio: 3/4) and (min-width: 131px) {
+  .sp.ly-on .sp-lyrics { display: none; }
+}
+@container sp (max-aspect-ratio: 2/3) and (min-width: 131px) {
+  .sp.ly-on .sp-lyrics { display: block; inset-inline: var(--m); top: calc(100cqw - var(--m) + 3.7em); bottom: calc(var(--pad) + 4px); text-shadow: none; }
+}
+
 /* ---------- top processes ---------- */
 .w-topprocs { padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; }
 .tp-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }

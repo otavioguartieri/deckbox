@@ -61,7 +61,7 @@ public sealed partial class LyricsService : IDisposable
     /// LRCLIB" explicitly turned on. Another widget's option does not count.
     /// </summary>
     public bool Wanted(string? deviceId, string? widget) =>
-        PanelWidgets.Find(_config.Get(), deviceId, widget, "lyrics")?.Bool("lookup") == true;
+        (PanelWidgets.Find(_config.Get(), deviceId, widget, "lyrics") ?? PanelWidgets.Find(_config.Get(), deviceId, widget, "spotify"))?.Bool("lookup") == true;
 
     /// <summary>The lyrics of the track playing now (or paused), as the asking widget shows them.</summary>
     public async Task<LyricsResult> ForAsync(MediaSnapshot? media, string? deviceId, string? widget, CancellationToken ct)
@@ -231,7 +231,7 @@ public sealed partial class LyricsService : IDisposable
             // a failure of another lookup may have started a back-off meanwhile: no further request during it
             if (PausedFor() is > 0 and var left) throw new LrclibPausedException(left);
             // no widget wants lyrics any more (its option was turned off while the exact lookup ran): no further request
-            if (!_config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type == "lyrics" && w.Bool("lookup") == true))
+            if (!_config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type is "lyrics" or "spotify" && w.Bool("lookup") == true))
                 return new LyricsResult("off");
             var search = $"/api/search?track_name={Uri.EscapeDataString(queryTitle)}"
                 + (queryArtist.Length > 0 ? $"&artist_name={Uri.EscapeDataString(queryArtist)}" : "");

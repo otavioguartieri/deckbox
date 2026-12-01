@@ -2,13 +2,16 @@
 // screen sizes and two text sizes, and reports for each box what spills out of it. Screenshots in .ui-site/shots.
 //
 //   node tools/dev/widget-sizes.mjs quotaring '{"provider":"claude","limit":"dual"}'
+//   node tools/dev/widget-sizes.mjs spotify '{}' "document.querySelectorAll('.sp').forEach((e) => e.classList.add('ctl-on'))"
+//     (a third argument runs in the page before the check: a state that needs a tap, say)
 //
 // Needs Python (tools/pages/build.py) and Edge or Chrome; Node 22+ for the built-in WebSocket.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 
-const [type, optionsJson = '{}'] = process.argv.slice(2);
+const [type, optionsJson = '{}', before = ''] = process.argv.slice(2);
 if (!type) { console.error('usage: node tools/dev/widget-sizes.mjs <type> [options json]'); process.exit(1); }
 const root = resolve(import.meta.dirname, '..', '..');
 const site = join(root, '.ui-site');
@@ -37,7 +40,7 @@ for (const scale of scales) {
 }
 
 const server = spawn(python, [join(root, 'tools/ui-tests/serve.py'), site, String(port)], { stdio: 'ignore' });
-const profile = join(site, 'browser-profile');
+const profile = join(tmpdir(), 'phonebox-widget-sizes-browser'); // outside .ui-site: the demo build empties that folder
 const chrome = spawn(browser, ['--headless=new', '--disable-gpu', '--remote-debugging-port=9333', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const done = (code) => { chrome.kill(); server.kill(); process.exit(code); };
@@ -68,6 +71,7 @@ for (const [width, height] of [[780, 360], [1560, 720]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/sizes-${scale}.html` });
     await wait(4500);
+    if (before) { await send('Runtime.evaluate', { expression: before }); await wait(400); }
     const lines = (await send('Runtime.evaluate', { expression: `(${probe})(${JSON.stringify('.w-' + type)})`, returnByValue: true })).result.value || [];
     spills += lines.filter((l) => l.includes('SPILL')).length;
     console.log(`== screen ${width}x${height}, text ${scale}%\n${lines.join('\n') || '(widget not rendered)'}`);

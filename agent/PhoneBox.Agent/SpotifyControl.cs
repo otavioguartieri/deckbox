@@ -246,6 +246,7 @@ public sealed class SpotifyControl : IDisposable
 
     internal static bool PlaybackUri(string value) => System.Text.RegularExpressions.Regex.IsMatch(value,
         @"\Aspotify:(?:track|episode|playlist|album):[A-Za-z0-9]{22}\z");
+    private const string DjPlaylist = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq";
     public async Task<DeckResult> Act(string action, string? id, CancellationToken ct)
     {
         try
@@ -278,6 +279,8 @@ public sealed class SpotifyControl : IDisposable
                 }
                 if (!played) await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["uris"] = new JsonArray(id) }, ct);
             }
+            else if (action == "dj")
+                await Request(HttpMethod.Put, "me/player/play" + DeviceQuery(), new JsonObject { ["context_uri"] = DjPlaylist }, ct);
             else if (action == "playlist")
             {
                 var configured = _config.Get().Controls.Actions.FirstOrDefault(a => a.Id == id && a.Kind == "playlist");
