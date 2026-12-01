@@ -6,7 +6,7 @@ existente ou criar um novo, testar e levar pro celular, sem precisar redescobrir
 
 ## Repositório
 
-- `origin` = https://github.com/otavioguartieri/celphonebox (meu). `upstream` = https://github.com/ersinkoc/phonebox (oficial, só leitura).
+- `origin` = https://github.com/otavioguartieri/deckbox (meu). `upstream` = https://github.com/ersinkoc/phonebox (oficial, só leitura).
 - O histórico do meu repo é PRÓPRIO (começa num commit único, sem os commits nem os contribuidores do oficial).
   Nunca dar push de `upstream/main` nem de branch que tenha a história do oficial. Commit sem linha `Co-Authored-By`.
 - Commitar e dar push só quando eu pedir.
