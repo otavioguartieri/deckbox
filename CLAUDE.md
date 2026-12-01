@@ -119,7 +119,7 @@ agente (`RuleEngine.cs`).
   largo (proporção ≥ 8/5) anéis + legenda; vertical anéis + % no centro + tempo restante; mínimo (≤ 95 px) só anéis.
   Código: `singleRing`/`dualRings` em `widgets/pc.js`; CSS `.qr-*` em `style.css` (contêiner nomeado `qr`);
   `minW`/`minH` do quotaring = 1. No meu `config.json`: página `home`, widget `quotaring` em 4,3 (4×3).
-- Widget `spotify` (novo, `widgets/spotify.js`, CSS `.sp-*` com contêiner `sp`): música do PC (sessão de mídia, a mesma
+- Widget `spotify` (nome no catálogo: "Media player"; o `type` continua `spotify` para não quebrar config, `LyricsService` e testes; `widgets/spotify.js`, CSS `.sp-*` com contêiner `sp`): mídia do PC, de qualquer origem. O logo do canto vem de `sourceOf()` (`media.app`, que sai do `MediaAppName.Friendly`, ou a opção `source`; navegador cai em `generic` porque não informa o site) e os SVGs ficam em `LOGOS`; fonte nova = entrada em `LOGOS` + `sourceOf` + choice no `widgets.json` + traduções. Salvar/DJ só com `.src-spotify`. Música do PC (sessão de mídia, a mesma
   do Now playing — `needs: ['state','fast','media']`, variável `media` do `main.js`). A CAPA é grande, com margem até a
   borda (opção `margin`, px, padrão 10 → `--sp-m`; `fill` = capa cobrindo tudo, margem 0), fundo na cor média da capa
   (`averageColor` → `--sp-c`), nome e artista por cima, linha fina de progresso embaixo. Os botões ficam

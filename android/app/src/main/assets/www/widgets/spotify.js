@@ -14,7 +14,31 @@ const PATHS = {
   dj: 'M8 0l1.6 4.9L14.5 6.5 9.6 8.1 8 13 6.4 8.1 1.5 6.5l4.9-1.6zM13 10.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
 };
 const svg = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
-const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1ed760" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>';
+const logo = (inner) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+const NOTE = 'M15.5 6v8.3a2.6 2.3 0 1 1-1.4-2V8.4l-4.2.9v6.2a2.6 2.3 0 1 1-1.4-2V7.8z';
+// The source's logo in the corner: its own colours, drawn here (simplified), one per place the sound can come from
+const LOGOS = {
+  spotify: logo('<path fill="#1ed760" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>'),
+  youtube: logo('<rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#f00"/><path fill="#fff" d="M9.8 8.8l5.6 3.2-5.6 3.2z"/>'),
+  ytmusic: logo('<circle cx="12" cy="12" r="11.5" fill="#f00"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M10.2 9.2l4.7 2.8-4.7 2.8z"/>'),
+  twitch: logo('<path fill="#9146ff" d="M3 1h19v13l-5 5h-4l-3 3H8v-3H3z"/><path fill="#fff" d="M11 6h2v6h-2zM16 6h2v6h-2z"/>'),
+  soundcloud: logo('<g fill="#f50"><path d="M11 6.5v11h9a3.3 3.3 0 0 0 .3-6.6A5.2 5.2 0 0 0 11 6.5z"/><rect x="8.4" y="8" width="1.4" height="9.5" rx=".7"/><rect x="5.8" y="9.6" width="1.4" height="7.9" rx=".7"/><rect x="3.2" y="11.2" width="1.4" height="6.3" rx=".7"/><rect x=".8" y="12.8" width="1.4" height="4.7" rx=".7"/></g>'),
+  apple: logo(`<rect width="24" height="24" rx="5.5" fill="#fa243c"/><path fill="#fff" d="${NOTE}"/>`),
+  generic: logo(`<circle cx="12" cy="12" r="11.5" fill="#fff" fill-opacity=".92"/><path fill="#333" d="${NOTE}"/>`),
+};
+// Which logo for the player the computer reports (the app's friendly name, see MediaAppName). A browser never says which
+// site plays, so it gets the generic one unless the widget's "Source logo" option names it.
+function sourceOf(m, choice) {
+  if (choice && choice !== 'auto') return choice;
+  const app = String(m?.app || '').toLowerCase();
+  if (app.includes('spotify')) return 'spotify';
+  if (app.includes('youtube music')) return 'ytmusic';
+  if (app.includes('youtube')) return 'youtube';
+  if (app.includes('twitch')) return 'twitch';
+  if (app.includes('soundcloud')) return 'soundcloud';
+  if (app.includes('apple')) return 'apple';
+  return 'generic';
+}
 
 function button(cls, label, path) {
   const b = h('button', 'sp-btn ' + cls);
@@ -24,8 +48,9 @@ function button(cls, label, path) {
   return b;
 }
 
-// The song playing on the computer, on its cover's colour: the computer's media session gives the track, the cover, the
-// position and the buttons; the Spotify connection of the desktop settings saves the song and starts the DJ. Large
+// What plays on the computer (Spotify, YouTube, Twitch, Apple Music, SoundCloud, any player), on its cover's colour: the
+// computer's media session gives the track, the cover, the position and the buttons; the source's logo sits in the
+// corner. Only for Spotify, the connection of the desktop settings saves the song and starts the DJ. Large
 // enough, it shows the lyrics too, when "lookup" is on (the agent asks LRCLIB, as for Synced lyrics).
 W.spotify = {
   needs: ['state', 'fast', 'media'],
@@ -33,8 +58,7 @@ W.spotify = {
     const art = h('img', 'sp-img'), ph = h('div', 'sp-ph', '♪');
     art.alt = '';
     const title = h('div', 'sp-title', t('w.nothingPlaying')), artist = h('div', 'sp-artist');
-    const logo = h('div', 'sp-logo');
-    logo.innerHTML = LOGO;
+    const logoEl = h('div', 'sp-logo');
     const fill = h('div', 'sp-fill'), bar = h('div', 'sp-bar', fill), pos = h('span', null, '0:00'), dur = h('span', null, '0:00');
     const prev = button('prev', 'Previous', PATHS.prev), play = button('play', 'Play/Pause', PATHS.play), next = button('next', 'Next', PATHS.next);
     const save = button('save', tp('Save to library'), PATHS.save), dj = button('dj', 'Spotify DJ', PATHS.dj), volBtn = button('vol', 'Volume', PATHS.vol);
@@ -47,7 +71,7 @@ W.spotify = {
     volVal.onclick = () => closePop();
     // the cover takes the widget; the buttons show over it on a tap and leave again on their own
     const root = h('div', 'sp' + (o.lookup ? ' ly-on' : ''),
-      h('div', 'sp-art', ph, art), h('div', 'sp-info', title, artist), logo, lyrics, h('div', 'sp-line', lineFill),
+      h('div', 'sp-art', ph, art), h('div', 'sp-info', title, artist), logoEl, lyrics, h('div', 'sp-line', lineFill),
       h('div', 'sp-ctl', h('div', 'sp-main', prev, play, next), h('div', 'sp-more', save, dj, volBtn),
         h('div', 'sp-time', bar, h('div', 'sp-times', pos, dur)), volPop));
     const margin = o.fill ? 0 : o.margin != null && Number.isFinite(+o.margin) ? Math.max(0, Math.min(40, +o.margin)) : null;
@@ -180,6 +204,10 @@ W.spotify = {
     const paint = () => {
       const m = media;
       root.classList.toggle('idle', !m);
+      const src = sourceOf(m, o.source);
+      root.classList.toggle('src-spotify', src === 'spotify');
+      logoEl.hidden = src === 'none';
+      if (logoEl.dataset.src !== src) { logoEl.dataset.src = src; logoEl.innerHTML = LOGOS[src] || ''; }
       root.classList.toggle('playing', !!m?.playing);
       play.innerHTML = svg(m?.playing ? PATHS.pause : PATHS.play);
       title.textContent = m ? m.title || tp('Unknown track') : t('w.nothingPlaying');

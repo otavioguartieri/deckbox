@@ -17,8 +17,10 @@ Feito a partir do [PhoneBox](https://github.com/ersinkoc/phonebox) (Ersin Koç, 
 ## O que tem de meu
 
 - **Anel de cota duplo** (`quotaring`): dois anéis com o uso do Claude, externo = sessão de 5 h, interno = semana.
-- **Widget Spotify** (`spotify`): capa grande, controles ao tocar, DJ, volume, letra sincronizada. Precisa do Spotify
-  conectado no agente (Settings › Control Deck › Spotify).
+- **Media player** (`spotify`): o que toca no PC, de qualquer origem (Spotify, YouTube, Twitch, Apple Music, SoundCloud,
+  VLC...), com capa grande, controles ao tocar, volume, letra sincronizada e o logo da origem no canto. Em "Source logo"
+  dá para escolher o logo (o navegador não diz qual site toca, então no automático ele mostra uma nota musical). Salvar
+  na biblioteca e DJ só aparecem no Spotify, e precisam dele conectado no agente (Settings › Control Deck › Spotify).
 - **`.\build`**: compila o app e o agente, instala no celular e reinicia tudo, num comando só.
 
 ## Como usar, do zero

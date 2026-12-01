@@ -1635,6 +1635,8 @@ html.beat-4 .w-onair.on .oa-sign { box-shadow: 0 0 34px rgba(239, 68, 68, .9); }
 .sp-main .sp-btn.play svg { width: 42%; height: 42%; }
 .sp-more .sp-btn { width: min(60px, max(40px, 16cqmin)); height: min(60px, max(40px, 16cqmin)); background: rgba(255, 255, 255, .14); }
 .sp-more .sp-btn svg { width: 48%; height: 48%; }
+.sp:not(.src-spotify) .sp-btn.save, .sp:not(.src-spotify) .sp-btn.dj { display: none; } /* the library and the DJ are Spotify's */
+.sp-logo[hidden] { display: none; }
 .sp-btn.save.on { color: #1ed760; }
 .sp-btn.dj { color: #d8ccff; }
 .vol-open .sp-btn.vol { color: #1ed760; background: rgba(30, 215, 96, .18); }
